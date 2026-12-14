@@ -16,7 +16,7 @@ BASE="https://raw.githubusercontent.com/${REPO}/${BRANCH}"
 DEST_ROOT="${CHROME_USE_HOME:-$HOME/.chrome-use}/sites"
 
 # packName:file file ...
-PACKS="sggit/pr-create.js sggit/pr-list.js sggit/pr-merge.js twitter/search.js twitter/thread.js twitter/post.js twitter/user.js twitter/delete.js
+PACKS="ke/ershoufang.js sggit/pr-create.js sggit/pr-list.js sggit/pr-merge.js twitter/search.js twitter/thread.js twitter/post.js twitter/user.js twitter/delete.js
 twitter/like.js twitter/follow.js
 chatgpt/_helper.js chatgpt/me.js chatgpt/conversations.js chatgpt/projects.js
 chatgpt/models.js chatgpt/conversation.js chatgpt/open-project.js chatgpt/images.js
