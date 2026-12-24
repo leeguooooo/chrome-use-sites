@@ -5,6 +5,10 @@ This repo has no version numbers: chrome-use syncs `main`, so entries are dated
 by the day they reached `main`. Each pack's own README lists its adapters; this
 file says what changed and when.
 
+## 2026-12-24
+
+- The English and Chinese homepages now link directly to pack documentation, updates and contributor instructions.
+
 ## 2026-12-14
 
 - `ke/ershoufang` checks city, district, price and rooms before returning first-page results (#937 in chrome-use).

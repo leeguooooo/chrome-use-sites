@@ -15,6 +15,14 @@ Both are fetched automatically on first use and by `chrome-use site update`. The
 
 chrome-use can also run some commands from [OpenCLI](https://github.com/jackwener/opencli) (`@jackwener/opencli`), but only names neither pack has: an adapter here always takes priority over OpenCLI's command of the same name. Commands we rely on are ported here and maintained here instead of being run from OpenCLI: `douyin/delete`, `douyin/update`, `twitter/delete`, `twitter/like`, `twitter/follow`, `bilibili/user-videos` and `bilibili/creator-stats`, under OpenCLI's Apache-2.0 license with attribution (see each pack's README).
 
+| Goal | Guide |
+| --- | --- |
+| Find an adapter and its supported actions | [Browse packs](#packs) and open the pack README. |
+| Refresh local adapters | [Install and update](#install-and-update) |
+| Contribute a new adapter | [Adding an adapter](#adding-an-adapter) · [Contribution guide](CONTRIBUTING.md) |
+
+Adapters act in your signed-in browser. Check the active account and the action described in the pack before you run it.
+
 ## Install and update
 
 ```sh
