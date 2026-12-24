@@ -15,6 +15,14 @@ chrome-use 内置两个 adapter 来源：
 
 chrome-use 也能运行 [OpenCLI](https://github.com/jackwener/opencli)（`@jackwener/opencli`）的部分命令，但只限两个仓库都没有的命令名：这里的 adapter 永远优先于 OpenCLI 的同名命令。我们依赖的命令已移植到这里维护，不再从 OpenCLI 运行：`douyin/delete`、`douyin/update`、`twitter/delete`、`twitter/like`、`twitter/follow`、`bilibili/user-videos`、`bilibili/creator-stats`，按 OpenCLI 的 Apache-2.0 许可证注明出处（见各 pack 的 README）。
 
+| 目的 | 入口 |
+| --- | --- |
+| 查找站点和支持的操作 | 在 [Packs](#packs) 里打开对应站点的 README |
+| 更新本地适配器 | [安装与更新](#安装与更新) |
+| 贡献适配器 | [添加 adapter](#添加-adapter) · [贡献指南](CONTRIBUTING.md) |
+
+适配器使用浏览器里已登录的账号。执行前先确认当前账号和站点文档里写明的操作。
+
 ## 安装与更新
 
 ```sh
