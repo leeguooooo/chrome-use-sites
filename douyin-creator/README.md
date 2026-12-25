@@ -2,7 +2,7 @@
 
 English · [中文](README.zh.md)
 
-Works on Douyin's creator center, `creator.douyin.com`, as the account signed in there. `video-publish` uploads a video, fills in the post form and publishes it (or saves a draft): it **writes to your real account**. `me` and `works` are read-only: your profile counts and your own works with their stats. You must be signed in to `creator.douyin.com` in the browser chrome-use drives.
+Works on Douyin's creator center, `creator.douyin.com`, as the account signed in there. `video-publish` uploads a video, fills in the post form and publishes it (or saves a draft): it **writes to your real account**. `cover-update` changes the covers of a work you already published. `me` and `works` are read-only: your profile counts and your own works with their stats. You must be signed in to `creator.douyin.com` in the browser chrome-use drives.
 
 ## Commands
 
@@ -33,6 +33,7 @@ chrome-use site douyin-creator/works --cursor 1661351824000      # resume after 
 | `douyin-creator/video-publish` | `[--video FILE] --title T [--description D] [--topics a,b] [--declaration K] [--visibility V] [--draft true] [--video_url URL]` | Writes. Opens the upload page, hands the file over, and once Douyin has moved to the post page fills in title, description, topics, 自主声明 and 谁可以看, then clicks 发布 (or 暂存离开). Returns `{ok, status, title, topics, skipped_topics, declaration, visibility, warnings, url, note}` or `{error, hint}`. See the arg and status tables below. |
 | `douyin-creator/me` | — | `uid`, `nickname`, `douyin_id` (抖音号: the custom one when set, else the numeric short id), `sec_uid`, `signature`, `followers`, `following`, `works` (private works included), `total_likes`, `avatar`, `profile_url`. `GET /web/api/media/user/info/`. |
 | `douyin-creator/works` | `[--limit N] [--visibility V] [--cursor C]` | The creator center's `GET /janus/douyin/creator/pc/work_list`, newest first. `limit` default 50, max 500; `visibility` `all` (default) / `public` / `private`, filtered after fetching; `cursor` resumes from a `next_cursor`. Returns `count`, `total`, `has_more`, `next_cursor`, `error` (only when a later page failed), `works`. Each work: `aweme_id`, `title`, `desc`, `created_at`, `duration_sec`, `visibility` (`public`/`private`), `in_review`, `plays`, `likes`, `comments`, `shares`, `collects`, `url`. Private works report 0 plays. |
+| `douyin-creator/cover-update` | `--id ID --cover-portrait F --cover-landscape F [--confirm TOKEN]`, or `--cover-mode frame:<s> --cover-video F --cover-output F` | Writes, but only with `--confirm`. Replaces the 3:4 and 4:3 covers of a published work. See [Changing the covers of a published work](#changing-the-covers-of-a-published-work). |
 
 ### `video-publish` arguments
 
@@ -92,6 +93,23 @@ pass `--cover-mode keep`. Draft saves (`--draft true`) remain available for
 later cover editing. No default first frame is silently approved. Automatic
 cover upload, AI selection, arbitrary frame selection and existing-work cover
 updates still need verified editor fixtures and are explicitly unsupported.
+
+## Changing the covers of a published work
+
+```sh
+chrome-use site douyin-creator/cover-update --id <work id> --until-done \
+  --cover-portrait ./portrait.png --cover-landscape ./landscape.png
+# changes nothing; returns the edits used and a confirm_token. Then, once the owner agrees:
+chrome-use site douyin-creator/cover-update --id <work id> --until-done \
+  --cover-portrait ./portrait.png --cover-landscape ./landscape.png --confirm <confirm_token>
+```
+
+- Douyin limits edits. The page showed "at most 5 per work" when this was written, and `edits` reports `limit`, `used` and `left` from that sentence. If the page says anything else, the run stops with `editing_not_allowed`.
+- The token covers the work, its current covers, the edit count and the names and sizes of your files. If any of them changes, the run stops with `stale_plan` and gives a new token.
+- 提交修改 sends the whole form, so the run stops with `unsaved_changes` if something else on it was already edited.
+- It submits at most once. `submitted` means Douyin's page accepted it; run the command again to get `updated` once the page counts the edit. `action_outcome_unknown` means look at the work first; the same tab will not submit again for 15 minutes.
+- With `frame:<s>`, pass the extracted image as both cover files in the confirmed run.
+- **Never submitted on a real work yet.** The edit page and both cover editors were read on the live site; uploading and submitting were tested on a stub page only.
 
 ## Separate landscape and portrait covers
 

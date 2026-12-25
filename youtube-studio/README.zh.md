@@ -2,7 +2,7 @@
 
 [English](README.md) · 中文
 
-两个 adapter，对应 `studio.youtube.com`。`video-upload` 上传本地视频，填好 Studio 的上传对话框并发布，也能改已发布视频的公开范围。`channel` 只读，返回频道总数和上传列表。`video-upload` 会真的发到你的频道上。chrome-use 驱动的浏览器里要先登录 studio.youtube.com。
+三个 adapter，对应 `studio.youtube.com`。`video-upload` 上传本地视频，填好 Studio 的上传对话框并发布，也能改已发布视频的公开范围。`channel` 只读，返回频道总数和上传列表。`cover-update` 修改已有视频的缩略图。`video-upload` 和 `cover-update` 会真的写到你的频道上。chrome-use 驱动的浏览器里要先登录 studio.youtube.com。
 
 ## 命令
 
@@ -34,6 +34,7 @@ chrome-use site youtube-studio/channel --limit 0   # 只要总数
 | --- | --- | --- |
 | `youtube-studio/video-upload` | `--video`、`--title`、`--description`、`--visibility`、`--made_for_kids`、`--ai_altered`、`--category`、`--tags`、`--playlist`、`--language`、`--allow_embed`、`--wait_checks`（都可选） | 上传文件，填上传对话框（详细信息、高级设置、公开范围）并发布。返回 `{ok, status, url, visibility, title, warnings, done}` 或 `{error, hint}`。在视频编辑页上只处理 `--visibility`。会写入 |
 | `youtube-studio/channel` | `--limit`（默认 30，最大 500，`0` 只返回总数） | 只读。返回 `channel_id`、`title`、`custom_url`、`url`、`subscribers`、`videos`、`total_views` 和 `uploads` |
+| `youtube-studio/cover-update` | `--id ID --cover F [--confirm TOKEN]`，或 `--cover-mode frame:<秒> --cover-video F --cover-output F` | 有写操作，但只有带 `--confirm` 时才写。替换已有视频的缩略图，见[修改已有视频的缩略图](#修改已有视频的缩略图) |
 
 ### `video-upload` 参数
 
@@ -112,6 +113,20 @@ chrome-use site youtube-studio/channel --limit 0   # 只要总数
 没有修改真实频道。
 
 没有 `elementRelayUpload` 能力的已发布 CLI 会使用已知且唯一的缩略图选择器，沿用普通 relay 上传路径，不添加 DOM 标记。
+
+## 修改已有视频的缩略图
+
+```sh
+chrome-use site youtube-studio/cover-update --id <视频 id> --cover ./thumbnail.png --until-done
+# 什么都不改，只返回 confirm_token。频道主人同意后再跑：
+chrome-use site youtube-studio/cover-update --id <视频 id> --cover ./thumbnail.png --until-done --confirm <confirm_token>
+```
+
+- token 对应这个视频、它的标题和现在的自定义缩略图，以及你给的文件名和大小。任何一项变了就返回 `stale_plan` 和新的 token。
+- 「保存」会提交整页，所以页面上已有其他改动时返回 `unsaved_changes` 并停下。缩略图测试进行中，或频道不能上传缩略图时也会停下。
+- 最多保存一次。返回 `action_outcome_unknown` 时先去看视频，同一个标签页 15 分钟内不会再次保存。
+- 用 `frame:<秒>` 时，确认那一次把抽出来的图片作为 `--cover` 传入。
+- **还没有在真实视频上保存过。** 编辑页在真实网站上看过，附加图片和保存只在模拟页面上测过。
 
 ## 从本地视频指定帧
 
