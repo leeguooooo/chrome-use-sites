@@ -8,6 +8,10 @@ file says what changed and when.
 ## 2026-12-26
 
 ### Added
+- `douyin-creator/cover-ai`: lists Douyin's AI cover candidates on a new video
+  form, asks for one generation when told to, and applies only a candidate that
+  was reviewed (#38). It never publishes and never falls back to a video frame.
+  No generation has been run live yet.
 - `douyin-creator/cover-update` and `youtube-studio/cover-update`: change the
   covers of a work that is already published (#39). The first run changes
   nothing and returns a plan with a `confirm_token`; only a second run with
