@@ -34,6 +34,7 @@ chrome-use site douyin-creator/works --cursor 1661351824000      # resume after 
 | `douyin-creator/me` | — | `uid`, `nickname`, `douyin_id` (抖音号: the custom one when set, else the numeric short id), `sec_uid`, `signature`, `followers`, `following`, `works` (private works included), `total_likes`, `avatar`, `profile_url`. `GET /web/api/media/user/info/`. |
 | `douyin-creator/works` | `[--limit N] [--visibility V] [--cursor C]` | The creator center's `GET /janus/douyin/creator/pc/work_list`, newest first. `limit` default 50, max 500; `visibility` `all` (default) / `public` / `private`, filtered after fetching; `cursor` resumes from a `next_cursor`. Returns `count`, `total`, `has_more`, `next_cursor`, `error` (only when a later page failed), `works`. Each work: `aweme_id`, `title`, `desc`, `created_at`, `duration_sec`, `visibility` (`public`/`private`), `in_review`, `plays`, `likes`, `comments`, `shares`, `collects`, `url`. Private works report 0 plays. |
 | `douyin-creator/cover-update` | `--id ID --cover-portrait F --cover-landscape F [--confirm TOKEN]`, or `--cover-mode frame:<s> --cover-video F --cover-output F` | Writes, but only with `--confirm`. Replaces the 3:4 and 4:3 covers of a published work. See [Changing the covers of a published work](#changing-the-covers-of-a-published-work). |
+| `douyin-creator/cover-ai` | `[--ratio portrait\|landscape] [--generate true] [--cover-index N --candidate-token T] [--finish true]` | Works on a new, unpublished form only. Lists Douyin's AI cover candidates, asks for one generation, selects a reviewed candidate, and finishes the cover editor. See [AI covers](#ai-covers). |
 
 ### `video-publish` arguments
 
@@ -131,6 +132,26 @@ both changed previews are loaded. `cover_confirmation_required` includes the
 ratios prepared inside the editor and asks for inspection before retrying; a partial
 operation may already have changed the new form. Finish or cancel any open
 editor first. Unsupported pages/modes are refused before input.
+
+## AI covers
+
+`douyin-creator/cover-ai` works in the cover editor of a newly uploaded, unpublished form. It never publishes, and nothing is chosen for you.
+
+```sh
+chrome-use site douyin-creator/cover-ai --generate true            # portrait: ask for one candidate
+chrome-use screenshot --selector .dy-creator-content-modal         # look at the candidates
+chrome-use site douyin-creator/cover-ai --cover-index 1 --candidate-token <token>
+chrome-use site douyin-creator/cover-ai --ratio landscape          # same for the 4:3 cover
+chrome-use site douyin-creator/cover-ai --ratio landscape --cover-index 1 --candidate-token <token>
+chrome-use site douyin-creator/cover-ai --finish true              # 完成, then checks both previews
+chrome-use site douyin-creator/video-publish … --cover-mode keep
+```
+
+- One `--generate` run presses the button once and never retries. `ai_generation_failed` and `ai_generation_limit` (about 10 per work and day) carry Douyin's message, and no cover is put in place of the missing one.
+- Douyin may show a new candidate on the canvas by itself. The form keeps its old covers until `--finish`.
+- Keep the editor open while a generation runs: closing it cancels the generation.
+- If a preview did not change after `--finish`, the result is `cover_confirmation_required` with the ratio in `unchanged`, since it may still be the default frame.
+- **No generation has been run live yet.** The AI panel was read on the live site; the loading, success and failure states come from the page's own script.
 
 ## Local video frame covers
 

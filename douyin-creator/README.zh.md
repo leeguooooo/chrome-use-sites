@@ -34,6 +34,7 @@ chrome-use site douyin-creator/works --cursor 1661351824000      # 出错后从�
 | `douyin-creator/me` | — | `uid`、`nickname`、`douyin_id`（抖音号，设置过自定义的用自定义的，否则是数字短 id）、`sec_uid`、`signature`、`followers`、`following`、`works`（含私密作品）、`total_likes`、`avatar`、`profile_url`。请求 `GET /web/api/media/user/info/`。 |
 | `douyin-creator/works` | `[--limit N] [--visibility V] [--cursor C]` | 创作者中心的 `GET /janus/douyin/creator/pc/work_list`，按时间倒序。`limit` 默认 50，最多 500；`visibility` 取 `all`（默认）/ `public` / `private`，拉下来之后再过滤；`cursor` 用上次的 `next_cursor` 续翻。返回 `count`、`total`、`has_more`、`next_cursor`、`error`（只有后面某页失败时才有）、`works`。每条作品：`aweme_id`、`title`、`desc`、`created_at`、`duration_sec`、`visibility`（`public`/`private`）、`in_review`、`plays`、`likes`、`comments`、`shares`、`collects`、`url`。私密作品的播放数是 0。 |
 | `douyin-creator/cover-update` | `--id ID --cover-portrait F --cover-landscape F [--confirm TOKEN]`，或 `--cover-mode frame:<秒> --cover-video F --cover-output F` | 有写操作，但只有带 `--confirm` 时才写。替换已发布作品的 3:4 和 4:3 封面，见[修改已发布作品的封面](#修改已发布作品的封面)。 |
+| `douyin-creator/cover-ai` | `[--ratio portrait\|landscape] [--generate true] [--cover-index N --candidate-token T] [--finish true]` | 只用于新建、未发布的表单。列出抖音的 AI 封面候选、请求生成一次、选定看过的候选、完成封面编辑，见 [AI 封面](#ai-封面)。 |
 
 ### `video-publish` 参数
 
@@ -126,6 +127,26 @@ chrome-use site douyin-creator/cover-select --cover-portrait ./portrait.png \
 新预览，才返回 `covers_selected`。中途停止会返回 `cover_confirmation_required`
 及编辑器中已准备的比例；表单可能已有部分改动，请先检查再重试。已有编辑器未关闭时会拒绝
 开始，不支持的页面和模式也会在操作前拒绝。
+
+## AI 封面
+
+`douyin-creator/cover-ai` 在新上传、未发布表单的封面编辑器里工作。它不会发布，也不会替你选封面。
+
+```sh
+chrome-use site douyin-creator/cover-ai --generate true            # 竖封面：请求生成一个候选
+chrome-use screenshot --selector .dy-creator-content-modal         # 看候选
+chrome-use site douyin-creator/cover-ai --cover-index 1 --candidate-token <token>
+chrome-use site douyin-creator/cover-ai --ratio landscape          # 横封面同样操作
+chrome-use site douyin-creator/cover-ai --ratio landscape --cover-index 1 --candidate-token <token>
+chrome-use site douyin-creator/cover-ai --finish true              # 点「完成」，再核对两个预览
+chrome-use site douyin-creator/video-publish … --cover-mode keep
+```
+
+- 带 `--generate` 跑一次只按一次按钮，不自动重试。`ai_generation_failed` 和 `ai_generation_limit`（每个作品每天约 10 次）会带上抖音的提示，不会拿别的封面顶替。
+- 抖音可能自动把新候选放到画布上。在 `--finish` 之前，表单上的封面不变。
+- 生成过程中不要关编辑器，关掉会取消生成。
+- `--finish` 之后如果某个预览没有变化，返回 `cover_confirmation_required`，并在 `unchanged` 里写明是哪个比例，因为它可能还是默认帧。
+- **还没有真的生成过。** AI 面板在真实网站上看过，生成中、成功和失败三种状态取自页面自己的脚本。
 
 ## 从本地视频指定帧
 
