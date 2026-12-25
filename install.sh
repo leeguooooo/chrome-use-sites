@@ -21,7 +21,7 @@ twitter/like.js twitter/follow.js
 chatgpt/_helper.js chatgpt/me.js chatgpt/conversations.js chatgpt/projects.js
 chatgpt/models.js chatgpt/conversation.js chatgpt/open-project.js chatgpt/images.js
 xiaohongshu-creator/_helper.js xiaohongshu-creator/me.js xiaohongshu-creator/notes.js
-xiaohongshu-creator/note-stats.js xiaohongshu/me.js
+xiaohongshu-creator/note-stats.js xiaohongshu-creator/video-publish.js xiaohongshu/me.js
 juejin/article-publish.js csdn/article-publish.js segmentfault/article-publish.js
 zhihu/article-publish.js
 douyin-creator/video-publish.js douyin-creator/cover-select.js douyin-creator/me.js douyin-creator/works.js

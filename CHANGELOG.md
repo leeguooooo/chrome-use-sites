@@ -5,6 +5,16 @@ This repo has no version numbers: chrome-use syncs `main`, so entries are dated
 by the day they reached `main`. Each pack's own README lists its adapters; this
 file says what changed and when.
 
+## 2026-12-26
+
+### Added
+- `xiaohongshu-creator/video-publish`: uploads a video to Xiaohongshu, fills in
+  title, 正文, 话题 and visibility, sets the cover and publishes (#40). The cover
+  is never left to the platform: without `--cover` or `--cover-mode` the run
+  stops with `cover_selection_required`. It also stops while the 「PK封面」
+  switch is on, and does not publish twice when the page gives no confirmation.
+  Not run live yet; use `--submit false` first.
+
 ## 2026-12-24
 
 - The English and Chinese homepages now link directly to pack documentation, updates and contributor instructions.
