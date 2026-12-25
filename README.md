@@ -48,11 +48,11 @@ Each pack documents itself in its own folder, in English (`README.md`) and Chine
 | [`twitter/`](twitter/) | x.com | `search`, `thread`, `user`, `post`, `delete`, `like`, `follow` | read + post + delete + like/follow |
 | [`xiaohongshu/`](xiaohongshu/) | www.xiaohongshu.com | `me` | read |
 | [`xiaohongshu-creator/`](xiaohongshu-creator/) | creator.xiaohongshu.com | `me`, `notes`, `note-stats`, `video-publish` | read + publish |
-| [`douyin-creator/`](douyin-creator/) | creator.douyin.com | `me`, `works`, `video-publish`, `cover-select` | read + publish |
+| [`douyin-creator/`](douyin-creator/) | creator.douyin.com | `me`, `works`, `video-publish`, `cover-select`, `cover-update` | read + publish |
 | [`douyin/`](douyin/) | creator.douyin.com | `delete`, `update` | delete + edit works |
 | [`bilibili/`](bilibili/) | www.bilibili.com · member.bilibili.com | `user-videos`, `creator-stats` | read |
 | [`bilibili-creator/`](bilibili-creator/) | member.bilibili.com | `video-publish`, `cover-select`, `cover-ai` | publish |
-| [`youtube-studio/`](youtube-studio/) | studio.youtube.com | `channel`, `video-upload` | read + publish |
+| [`youtube-studio/`](youtube-studio/) | studio.youtube.com | `channel`, `video-upload`, `cover-update` | read + publish |
 | [`wechat-channels/`](wechat-channels/) | channels.weixin.qq.com | `cover-select` | new-draft cover selection |
 | [`juejin/`](juejin/) · [`csdn/`](csdn/) · [`segmentfault/`](segmentfault/) · [`zhihu/`](zhihu/) | Chinese dev platforms | `article-publish` | publish |
 | [`chatgpt/`](chatgpt/) | chatgpt.com | `me`, `conversations`, `conversation`, `projects`, `models`, `images`, `open-project` | read (+ open project) |

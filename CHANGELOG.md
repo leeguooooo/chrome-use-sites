@@ -8,6 +8,11 @@ file says what changed and when.
 ## 2026-12-26
 
 ### Added
+- `douyin-creator/cover-update` and `youtube-studio/cover-update`: change the
+  covers of a work that is already published (#39). The first run changes
+  nothing and returns a plan with a `confirm_token`; only a second run with
+  that token submits, and at most once. On Douyin the plan shows how many edits
+  the page says are used. Neither has submitted on a real work yet.
 - `xiaohongshu-creator/video-publish`: uploads a video to Xiaohongshu, fills in
   title, 正文, 话题 and visibility, sets the cover and publishes (#40). The cover
   is never left to the platform: without `--cover` or `--cover-mode` the run

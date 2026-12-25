@@ -2,7 +2,7 @@
 
 English · [中文](README.zh.md)
 
-Two adapters for `studio.youtube.com`. `video-upload` uploads a local video, fills in Studio's upload dialog and publishes it. It can also change the visibility of a video you already published. `channel` is read-only and returns your channel totals and uploads. `video-upload` writes to your real channel. You must be signed in to studio.youtube.com in the browser chrome-use drives.
+Three adapters for `studio.youtube.com`. `video-upload` uploads a local video, fills in Studio's upload dialog and publishes it. It can also change the visibility of a video you already published. `channel` is read-only and returns your channel totals and uploads. `cover-update` changes the thumbnail of an existing video. `video-upload` and `cover-update` write to your real channel. You must be signed in to studio.youtube.com in the browser chrome-use drives.
 
 ## Commands
 
@@ -34,6 +34,7 @@ chrome-use site youtube-studio/channel --limit 0   # totals only
 | --- | --- | --- |
 | `youtube-studio/video-upload` | `--video`, `--title`, `--description`, `--visibility`, `--made_for_kids`, `--ai_altered`, `--category`, `--tags`, `--playlist`, `--language`, `--allow_embed`, `--wait_checks` (all optional) | Uploads the file, fills the upload dialog (details, advanced settings, visibility) and publishes. Returns `{ok, status, url, visibility, title, warnings, done}` or `{error, hint}`. On a video's edit page it applies only `--visibility`. Writes. |
 | `youtube-studio/channel` | `--limit` (default 30, max 500, `0` = totals only) | Read-only. Returns `channel_id`, `title`, `custom_url`, `url`, `subscribers`, `videos`, `total_views` and `uploads` |
+| `youtube-studio/cover-update` | `--id ID --cover F [--confirm TOKEN]`, or `--cover-mode frame:<s> --cover-video F --cover-output F` | Writes, but only with `--confirm`. Replaces the thumbnail of an existing video. See [Changing the thumbnail of an existing video](#changing-the-thumbnail-of-an-existing-video) |
 
 ### `video-upload` arguments
 
@@ -113,6 +114,20 @@ Automatic platform AI/frame selection and existing-work thumbnail updates are
 not implemented. This behavior is fixture-tested; no live channel was modified.
 
 Released CLIs without `elementRelayUpload` use the known unique thumbnail selector, preserving ordinary relay upload compatibility without DOM markers.
+
+## Changing the thumbnail of an existing video
+
+```sh
+chrome-use site youtube-studio/cover-update --id <video id> --cover ./thumbnail.png --until-done
+# changes nothing; returns a confirm_token. Then, once the owner agrees:
+chrome-use site youtube-studio/cover-update --id <video id> --cover ./thumbnail.png --until-done --confirm <confirm_token>
+```
+
+- The token covers the video, its title and current custom thumbnail, and the name and size of your file. If any of them changes, the run stops with `stale_plan` and gives a new token.
+- 保存 sends the whole page, so the run stops with `unsaved_changes` if something else was already edited. It also stops while a thumbnail test is running, and when the channel may not upload thumbnails.
+- It saves at most once. `action_outcome_unknown` means look at the video first; the same tab will not save again for 15 minutes.
+- With `frame:<s>`, pass the extracted image as `--cover` in the confirmed run.
+- **Never saved on a real video yet.** The edit page was read on the live site; attaching and saving were tested on a stub page only.
 
 ## Local video frame covers
 

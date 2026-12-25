@@ -2,7 +2,7 @@
 
 [English](README.md) · 中文
 
-在抖音创作者中心 `creator.douyin.com` 上，以浏览器里登录的账号操作。`video-publish` 上传视频、填好发布表单并发布（或存草稿），**会写入你的真实账号**。`me` 和 `works` 只读：账号数据，以及自己作品的列表和数据。需要先在 chrome-use 控制的浏览器里登录 `creator.douyin.com`。
+在抖音创作者中心 `creator.douyin.com` 上，以浏览器里登录的账号操作。`video-publish` 上传视频、填好发布表单并发布（或存草稿），**会写入你的真实账号**。`cover-update` 修改已发布作品的封面。`me` 和 `works` 只读：账号数据，以及自己作品的列表和数据。需要先在 chrome-use 控制的浏览器里登录 `creator.douyin.com`。
 
 ## 命令
 
@@ -33,6 +33,7 @@ chrome-use site douyin-creator/works --cursor 1661351824000      # 出错后从�
 | `douyin-creator/video-publish` | `[--video FILE] --title T [--description D] [--topics a,b] [--declaration K] [--visibility V] [--draft true] [--video_url URL]` | 有写操作。打开上传页、交给它文件，等抖音跳到发布页后填写标题、简介、话题、自主声明和「谁可以看」，再点「发布」（或「暂存离开」）。返回 `{ok, status, title, topics, skipped_topics, declaration, visibility, warnings, url, note}` 或 `{error, hint}`。参数和状态见下面两张表。 |
 | `douyin-creator/me` | — | `uid`、`nickname`、`douyin_id`（抖音号，设置过自定义的用自定义的，否则是数字短 id）、`sec_uid`、`signature`、`followers`、`following`、`works`（含私密作品）、`total_likes`、`avatar`、`profile_url`。请求 `GET /web/api/media/user/info/`。 |
 | `douyin-creator/works` | `[--limit N] [--visibility V] [--cursor C]` | 创作者中心的 `GET /janus/douyin/creator/pc/work_list`，按时间倒序。`limit` 默认 50，最多 500；`visibility` 取 `all`（默认）/ `public` / `private`，拉下来之后再过滤；`cursor` 用上次的 `next_cursor` 续翻。返回 `count`、`total`、`has_more`、`next_cursor`、`error`（只有后面某页失败时才有）、`works`。每条作品：`aweme_id`、`title`、`desc`、`created_at`、`duration_sec`、`visibility`（`public`/`private`）、`in_review`、`plays`、`likes`、`comments`、`shares`、`collects`、`url`。私密作品的播放数是 0。 |
+| `douyin-creator/cover-update` | `--id ID --cover-portrait F --cover-landscape F [--confirm TOKEN]`，或 `--cover-mode frame:<秒> --cover-video F --cover-output F` | 有写操作，但只有带 `--confirm` 时才写。替换已发布作品的 3:4 和 4:3 封面，见[修改已发布作品的封面](#修改已发布作品的封面)。 |
 
 ### `video-publish` 参数
 
@@ -90,6 +91,23 @@ chrome-use site douyin-creator/works --cursor 1661351824000      # 出错后从�
 竖版 3:4，再明确传入 `--cover-mode keep`。仍可用 `--draft true` 保存草稿后改封面。
 适配器不会静默批准默认首帧。自动上传、AI 选择、任意截帧及修改已发布作品的封面
 还缺少已验证的编辑器样本，暂不支持，调用时会明确拒绝。
+
+## 修改已发布作品的封面
+
+```sh
+chrome-use site douyin-creator/cover-update --id <作品 id> --until-done \
+  --cover-portrait ./portrait.png --cover-landscape ./landscape.png
+# 什么都不改，只返回已用的修改次数和 confirm_token。账号主人同意后再跑：
+chrome-use site douyin-creator/cover-update --id <作品 id> --until-done \
+  --cover-portrait ./portrait.png --cover-landscape ./landscape.png --confirm <confirm_token>
+```
+
+- 抖音限制修改次数。编写时页面写的是「每个作品最多修改5次」，`edits` 里的 `limit`、`used`、`left` 就取自这句话。页面写的是别的内容时，返回 `editing_not_allowed` 并停下。
+- token 对应这个作品、它现在的封面、修改次数，以及你给的文件名和大小。任何一项变了就返回 `stale_plan` 和新的 token。
+- 「提交修改」会提交整张表单，所以表单上已有其他改动时返回 `unsaved_changes` 并停下。
+- 最多提交一次。`submitted` 表示抖音页面接受了；再跑一次同样的命令，页面计入这次修改后会返回 `updated`。返回 `action_outcome_unknown` 时先去看作品，同一个标签页 15 分钟内不会再次提交。
+- 用 `frame:<秒>` 时，确认那一次把抽出来的图片同时作为两个封面文件传入。
+- **还没有在真实作品上提交过。** 编辑页和两个封面编辑器在真实网站上看过，上传和提交只在模拟页面上测过。
 
 ## 分别选择横、竖封面
 
