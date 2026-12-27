@@ -46,6 +46,8 @@ function preparedFor(p,plan) {
 // receipt even when a network/process failure makes the result uncertain.
 // prepare affects only the local edit form; commit is the single remote write.
 export async function applyPlan(plan,{confirmation,files,driver,journal}={}) {
+ // Keep reviewed inputs private across asynchronous driver and journal calls.
+ plan=structuredClone(plan)
  verifyPlan(plan)
  if(confirmation!==plan.planId)return {status:'confirmation_required',changed:false,planId:plan.planId,limitations:plan.limitations}
  if(plan.blockers.length)return {status:'blocked',changed:false,blockers:plan.blockers}
@@ -59,7 +61,7 @@ export async function applyPlan(plan,{confirmation,files,driver,journal}={}) {
  try{reserved=await journal.claim({platform:plan.snapshot.platform,id:plan.snapshot.id,planId:plan.planId})}catch{return {status:'journal_unavailable',changed:false}}
  if(reserved!==true)return {status:'reconciliation_required',changed:'unknown',retryable:false,planId:plan.planId}
  let prepared
- try{prepared=await driver.prepare(clone(plan.files),clone(plan.snapshot))}catch{return {status:'preparation_unknown',changed:'unknown',retryable:false,hint:'Inspect the local editor; do not upload again automatically.'}}
+ try{prepared=structuredClone(await driver.prepare(clone(plan.files),clone(plan.snapshot)))}catch{return {status:'preparation_unknown',changed:'unknown',retryable:false,hint:'Inspect the local editor; do not upload again automatically.'}}
  if(!preparedFor(prepared,plan))return {status:'preparation_unverified',changed:'local_form_possible',retryable:false}
  // Recheck identity, persisted state and restrictions after potentially slow
  // uploading/cropping. Never let an old review authorize a new document/work.

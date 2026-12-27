@@ -20,14 +20,20 @@
 
 还必须提供持久化事务记录。`claim({platform,id,planId})` 要跨进程、跨计划原子占用
 同一作品；`record(receipt)` 要在提交前写入预期封面指纹。结果不明时保留占用，直到
-只读核对结果并由操作者明确处理。测试使用的内存记录只适用于模拟，尚无生产记录器或
-实站驱动。
+只读核对结果并由操作者明确处理。
+
+离线测试可从 `journal.mjs` 导入 `openJournal`，调用 `await openJournal(directory)`。
+所有进程共用同一个已存在、仅当前用户可访问的本地 POSIX 目录。记录器独占创建文件，
+同步文件和目录后才继续。即使写入中断或修改成功，占用也会跨重启保留，不会自动过期。
+请一起保留这两份文件。用 `await journal.read({platform,id})` 读取回执，再用
+`reconcile(receipt,snapshot)` 与最新的已保存状态只读比对。回执缺失或损坏时需人工核查。
+线上命令尚未接入该记录器。
 
 上传后、提交前会重新读取身份、已保存状态和限制，发现变化即拒绝提交。提交响应丢失
 后只读一次；只有已保存封面与预期相符，才报告已验证更新。其他情况返回
 `action_outcome_unknown`、`retryable: false` 和回执。后续 `reconcile` 只核对，
 不再次写入。
 
-运行 `node --test experiments/cover-update/transaction.test.js`。接入真实平台仍需
+运行 `node --test experiments/cover-update/*.test.js`。接入真实平台仍需
 已有作品编辑页、限制提示、保存成功和失败状态的脱敏样本，以及保存后的只读核验证据。
 新建投稿页样本不足以证明已有作品编辑流程可用。本草稿开发与测试没有修改已有作品。
