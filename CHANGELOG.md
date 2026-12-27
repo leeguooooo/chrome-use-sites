@@ -5,6 +5,12 @@ This repo has no version numbers: chrome-use syncs `main`, so entries are dated
 by the day they reached `main`. Each pack's own README lists its adapters; this
 file says what changed and when.
 
+## 2026-12-28
+
+### Added
+
+- The offline cover-update experiment now records a claim and receipt on disk. A second process cannot repeat an uncertain save. Live adapters are unchanged.
+
 ## 2026-12-26
 
 ### Added
