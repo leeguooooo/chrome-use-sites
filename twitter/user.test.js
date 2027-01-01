@@ -89,3 +89,31 @@ test('missing user and missing cookie are errors', async () => {
   const out = await load(reply(NEW), { cookie: '' })({ screen_name: 'x' })
   assert.match(out.error, /ct0/)
 })
+
+test('profile rate limits stop after one request and report only server timing', async () => {
+  for (const [headers, expected] of [
+    [{ 'retry-after': '30', 'x-rate-limit-reset': '1893456000' }, /30 seconds/],
+    [{ 'x-rate-limit-reset': '1893456000' }, /2030-01-01T00:00:00/],
+    [{ 'retry-after': 'Wed, 01 Jan 2031 00:00:00 GMT' }, /2031-01-01T00:00:00/],
+    [{ 'retry-after': 'bad', 'x-rate-limit-reset': '99999999999999999999' }, /unknown/],
+    [{}, /unknown/],
+  ]) {
+    let calls = 0
+    const result = await load(async () => {
+      calls++
+      return { ok: false, status: 429, headers: new Headers(headers) }
+    })({ screen_name: 'example' })
+    assert.equal(calls, 1)
+    assert.equal(result.error, 'HTTP 429')
+    assert.equal(result.operation, 'UserByScreenName')
+    assert.match(result.hint, /Stop the batch/)
+    assert.match(result.hint, expected)
+    assert.doesNotMatch(result.hint, /queryId/)
+  }
+})
+
+test('other HTTP errors retain the adapter diagnostics', async () => {
+  const result = await load(async () => ({ ok: false, status: 404 }))({ screen_name: 'example' })
+  assert.equal(result.error, 'HTTP 404')
+  assert.match(result.hint, /queryId/)
+})

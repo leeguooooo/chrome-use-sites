@@ -8,6 +8,7 @@
   },
   "capabilities": ["network"],
   "readOnly": true,
+  "rateLimit": "UserByScreenName: stop the batch on HTTP 429. Wait for the server retry time if provided. No fixed quota is assumed.",
   "example": "chrome-use site twitter/user leeguooooo"
 }
 */
@@ -44,6 +45,27 @@ async function(args) {
   if (!queryId) return {error: 'Cannot find UserByScreenName queryId', hint: 'x.com API structure may have changed'};
   const url = '/i/api/graphql/' + queryId + '/UserByScreenName?variables=' + encodeURIComponent(variables) + '&features=' + encodeURIComponent(features);
   const resp = await fetch(url, {headers: _h, credentials: 'include'});
+  if (resp.status === 429) {
+    // Only report a delay or timestamp supplied by X. Quotas vary by account.
+    const retry = resp.headers?.get('retry-after')?.trim() || '';
+    const reset = resp.headers?.get('x-rate-limit-reset')?.trim() || '';
+    const result = {error: 'HTTP 429', operation: 'UserByScreenName'};
+    let timing = 'Retry time unknown.';
+    if (/^\d+$/.test(retry) && Number.isSafeInteger(Number(retry))) {
+      result.retryAfterSeconds = Number(retry);
+      timing = 'Retry after ' + result.retryAfterSeconds + ' seconds.';
+    } else {
+      const date = retry.endsWith('GMT') ? Date.parse(retry) : NaN;
+      const resetMs = /^\d+$/.test(reset) ? Number(reset) * 1000 : NaN;
+      const at = new Date(Number.isFinite(date) ? date : resetMs);
+      if (Number.isFinite(at.getTime())) {
+        result.retryAt = at.toISOString();
+        timing = 'Retry at ' + result.retryAt + '.';
+      }
+    }
+    result.hint = 'X rate limited profile lookups (UserByScreenName). Stop the batch. ' + timing;
+    return result;
+  }
   if (!resp.ok) return {error: 'HTTP ' + resp.status, hint: 'queryId may have changed. Check network tab.'};
   const d = await resp.json();
   const u = d.data?.user?.result;
