@@ -4,6 +4,8 @@ English · [中文](README.zh.md)
 
 Adapters for `x.com` that call X's own GraphQL endpoints from your logged-in tab. `search`, `thread` and `user` are read-only; `post` writes: it publishes a tweet or reply from the signed-in account; `delete` deletes one of its tweets; `like` likes a tweet and `follow` follows an account, both through the page like a person and never undoing an existing like or follow. You must be signed in to `x.com` in the browser chrome-use drives (the adapters need the `ct0` cookie).
 
+**Profile rate limits.** Stop the batch if `twitter/user` returns HTTP 429 for `UserByScreenName`. The adapter reports `retryAfterSeconds` or a UTC `retryAt` when X supplies a valid Retry-After or reset header. Otherwise the retry time is unknown. The adapter makes no retry. Do not infer a fixed quota or a search limit from this response.
+
 Every tweet returned by `search` and `thread` has the same engagement schema: `likes`, `retweets`, `replies`, `bookmarks` and numeric `views`. When X omits or restricts a metric, its value is `null`.
 
 ## Commands

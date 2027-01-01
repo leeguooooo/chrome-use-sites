@@ -4,6 +4,8 @@
 
 这些 adapter 在你已登录的 `x.com` 标签页里直接调用 X 自己的 GraphQL 接口。`search`、`thread`、`user` 只读；`post` 会写入，用当前登录的账号发推或回复；`delete` 删除该账号的一条推文；`like` 点赞一条推文，`follow` 关注一个账号，两者都像人一样在页面上点，已经点过赞或已关注的不会被取消。chrome-use 驱动的那个浏览器里必须先登录 `x.com`（adapter 要用 `ct0` cookie）。
 
+**账号查询限流。** `twitter/user` 返回 HTTP 429 时请停止批量查询。受限的是 `UserByScreenName`，不能由此推断搜索也受限。X 提供有效的重试或重置时间时，结果含 `retryAfterSeconds`（秒）或 `retryAt`（UTC）。否则恢复时间未知。适配器不自动重试，也不假设固定配额。
+
 `search` 和 `thread` 返回的每条推文字段一致：`likes`、`retweets`、`replies`、`bookmarks`，以及数值型的 `views`。X 不给或限制某项数据时，该字段为 `null`。
 
 ## 命令
